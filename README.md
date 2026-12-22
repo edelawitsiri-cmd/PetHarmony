@@ -11,6 +11,10 @@ Open [`index.html`](index.html) in any modern browser. The prototype is a
 single fully self-contained file: no build step, no internet connection
 needed — all illustrations and icons are inline SVG.
 
+The prototype now persists state (points, cart, diet log, language) in the
+browser, animates point count-ups, and — when served over **https** — uses the
+device **camera** in the food scanner and real **geolocation** on the map.
+
 ## Features
 
 - **Home** — pet hero card, points & daily check-in, quick-access grid, promo banners, AI mood card, wellness score, daily tasks

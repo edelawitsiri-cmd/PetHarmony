@@ -367,6 +367,48 @@ i.ti svg{width:100%;height:100%;display:block}
 .tour-prog{position:absolute;left:0;top:0;height:3px;background:var(--amber);z-index:71;transition:width .3s linear;border-radius:0 3px 3px 0}
 .tour-stop{position:absolute;right:14px;top:52px;z-index:72;background:rgba(0,0,0,.55);color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;display:none;align-items:center;justify-content:center}
 .tour-stop.on{display:flex}
+
+/* ============ v2 · ultra-modern upgrade ============ */
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.sec,.post-c,.hw-card,.course-card,.cart-item,.prod-card,.plan-tier,.map-info{box-shadow:0 2px 10px rgba(17,24,39,.06),0 1px 2px rgba(17,24,39,.04);border-radius:16px}
+.sec{border:.5px solid rgba(17,24,39,.045)}
+.sec-h,.pet-name,.score-n,.sv,.pts-big,.plan-name{letter-spacing:-.02em}
+/* screen entrance animation */
+.scr.on>.scroll{animation:scrIn .34s cubic-bezier(.22,.8,.3,1)}
+@keyframes scrIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* button & tile micro-interactions */
+button,.g9,.cpn-btn,.food-opt,.hw-card,.prod-card,.plan-tier,.course-card{transition:transform .15s cubic-bezier(.22,.8,.3,1),box-shadow .15s,opacity .15s,background .2s}
+.btn-g:active,.btn-teal:active,.btn-o:active,.cpn-btn:active,.c-send:active{transform:translateY(1px) scale(.985)}
+.g9:active{transform:scale(.92)}
+.g9-ic{border-radius:16px;transition:transform .16s;box-shadow:0 3px 8px rgba(17,24,39,.08)}
+.g9:active .g9-ic{transform:translateY(2px)}
+.food-opt:active,.hw-card:active,.prod-card:active,.plan-tier:active,.course-card:active{transform:scale(.99)}
+/* modern bottom tab bar with active pill */
+.tabbar{box-shadow:0 -1px 0 rgba(17,24,39,.05),0 -8px 24px rgba(17,24,39,.04)}
+.tb{transition:color .18s,transform .18s}
+.tb.on{transform:translateY(-1px)}
+.tb.on i{filter:drop-shadow(0 4px 8px rgba(232,116,59,.38))}
+.tb::before{content:'';position:absolute;top:-2px;left:50%;transform:translateX(-50%) scaleX(0);width:22px;height:3px;border-radius:3px;background:var(--grad-warm);transition:transform .24s cubic-bezier(.22,.8,.3,1)}
+.tb.on::before{transform:translateX(-50%) scaleX(1)}
+/* glassy hero points strip + check-in pop */
+.pts-strip{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 18px rgba(14,90,80,.18)}
+.checkin{transition:transform .16s,background .2s,box-shadow .2s}
+.checkin:active{transform:scale(.94)}
+.checkin.done{animation:pop .45s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+/* animated count-up bump */
+.pts-big.bump,.sv.bump,.pts-strip .pts-big.bump{animation:bump .5s}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.16);filter:brightness(1.15)}100%{transform:scale(1)}}
+/* live camera inside scanner */
+.scan-cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;border-radius:16px}
+.scan-cam.on{display:block}
+.scan-note{position:absolute;left:14px;right:14px;bottom:12px;z-index:3;color:#fff;font-size:10.5px;line-height:1.4;text-align:center;opacity:.9}
+.cam-pill{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:4;background:rgba(0,0,0,.5);color:#fff;font-size:10px;font-weight:600;padding:3px 11px;border-radius:12px;display:flex;align-items:center;gap:5px;backdrop-filter:blur(4px)}
+.cam-pill .rec{width:7px;height:7px;border-radius:50%;background:#ff4d4f;animation:recpulse 1.1s infinite}
+@keyframes recpulse{50%{opacity:.25}}
+/* real-geolocation chip on map */
+.geo-note{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--teal-dk);background:var(--teal-l);border-radius:12px;padding:8px 11px;margin-bottom:10px}
+.geo-note i{font-size:15px}
 </style>
 </head>
 <body>
@@ -1175,7 +1217,7 @@ const shopL={zh:{addcart:'加入购物车',buynow:'立即购买',spec:'规格参
 let cart=[]; // {id,qty}
 function cartCount(){return cart.reduce((s,i)=>s+i.qty,0);}
 function updateCartBadges(){const n=cartCount();['cart-badge-top','cart-badge-pd'].forEach(id=>{const e=document.getElementById(id);if(e){e.textContent=n;e.style.display=n>0?'block':'none';}});const tb=document.getElementById('tb-shop');}
-function addToCart(pid){const it=cart.find(i=>i.id===pid);if(it)it.qty++;else cart.push({id:pid,qty:1});updateCartBadges();toast(shopL[curLang].cartadd);}
+function addToCart(pid){const it=cart.find(i=>i.id===pid);if(it)it.qty++;else cart.push({id:pid,qty:1});updateCartBadges();PH_save();toast(shopL[curLang].cartadd);}
 
 function renderProducts(){
   const L=shopL[curLang];
@@ -1220,8 +1262,8 @@ function renderCart(){
   document.getElementById('cart-total').textContent='¥'+total;
   foot.style.display='flex';
 }
-function changeQty(idx,delta){cart[idx].qty+=delta;if(cart[idx].qty<=0)cart.splice(idx,1);updateCartBadges();renderCart();}
-function checkout(){toast(shopL[curLang].ckdone);cart=[];updateCartBadges();setTimeout(()=>{renderCart();},900);}
+function changeQty(idx,delta){cart[idx].qty+=delta;if(cart[idx].qty<=0)cart.splice(idx,1);updateCartBadges();PH_save();renderCart();}
+function checkout(){toast(shopL[curLang].ckdone);cart=[];updateCartBadges();PH_save();setTimeout(()=>{renderCart();},900);}
 
 function switchShopTab(t){
   ['coupon','prodotti','premium'].forEach(x=>{document.getElementById('shop-'+x).style.display=x===t?'block':'none';});
@@ -1670,7 +1712,8 @@ const TI={
  'users':'<circle cx="9" cy="8" r="3.5"/><path d="M3.5 20c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M17 14.7c2.1.7 3.5 2.6 3.5 5.3"/>',
  'vaccine':'<path d="M17 3l4 4M19 5l-3 3M14.5 6.5l3 3L9 18l-3-3zM6 15l-3 6 6-3M11 10l1.5 1.5M9 12l1.5 1.5"/>',
  'video':'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3z"/>',
- 'wifi':'<path d="M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0M11 16.8a2.5 2.5 0 0 1 2 0M12 18.5h.01"/>'
+ 'wifi':'<path d="M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0M11 16.8a2.5 2.5 0 0 1 2 0M12 18.5h.01"/>',
+ 'current-location':'<circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22"/>'
 };
 function paintTI(root){
   (root||document).querySelectorAll('i.ti').forEach(el=>{
@@ -1758,6 +1801,87 @@ function stopTour(){
   const lf=document.getElementById('langfab');if(lf)lf.style.display='flex';
 }
 
+
+// ===== v2 upgrade: persistence, animated counters, live camera, geolocation =====
+const PH_KEY='petharmony_v2';
+function PH_save(){try{localStorage.setItem(PH_KEY,JSON.stringify({pts,checkedIn,cart,dietEarned,lang:curLang,dietLog:dietLog.map(d=>({...d,time:(d.time instanceof Date)?d.time.getTime():d.time}))}));}catch(e){}}
+function reflectCheckin(){const b=document.getElementById('checkin-btn');if(b){b.className='checkin done';b.innerHTML='<i class="ti ti-check"></i><span>'+strings[curLang].checkin_done+'</span>';paintTI(b);}}
+function PH_load(){
+  let d;try{d=JSON.parse(localStorage.getItem(PH_KEY)||'null');}catch(e){d=null;}
+  if(!d)return;
+  if(d.lang&&['zh','en','it'].includes(d.lang)&&d.lang!==curLang)setLang(d.lang);
+  if(typeof d.pts==='number')pts=d.pts;
+  if(Array.isArray(d.cart))cart=d.cart;
+  if(typeof d.dietEarned==='number')dietEarned=d.dietEarned;
+  if(Array.isArray(d.dietLog))dietLog=d.dietLog.map(x=>({...x,time:new Date(x.time)}));
+  if(d.checkedIn){checkedIn=true;reflectCheckin();}
+  updateCartBadges();syncPts();
+}
+// animated count-up (overrides the plain syncPts)
+let ptsShown=null;
+function animateCount(el,to){
+  const from=(ptsShown==null)?to:ptsShown;
+  if(from===to){el.textContent=fmtPts(to);return;}
+  el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),500);
+  const dur=600,t0=performance.now();
+  function step(t){const k=Math.min(1,(t-t0)/dur);const v=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));el.textContent=fmtPts(v);if(k<1)requestAnimationFrame(step);}
+  requestAnimationFrame(step);
+}
+function syncPts(){
+  document.querySelectorAll('#pts-home,#pts-tr,#pts-shop').forEach(el=>{if(el)animateCount(el,pts);});
+  ptsShown=pts;PH_save();
+}
+// live camera in the food scanner (secure context only; graceful fallback)
+let camStream=null;
+function startCam(){
+  const v=document.getElementById('scan-cam');if(!v)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showCamNote();return;}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})
+   .then(st=>{camStream=st;v.srcObject=st;v.classList.add('on');
+     const ph=document.getElementById('scan-food');if(ph)ph.style.display='none';
+     const pill=document.getElementById('cam-pill');if(pill)pill.style.display='flex';
+     const note=document.getElementById('scan-note');if(note)note.style.display='none';})
+   .catch(()=>showCamNote());
+}
+function showCamNote(){const n=document.getElementById('scan-note');if(n)n.style.display='block';}
+function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}const v=document.getElementById('scan-cam');if(v)v.classList.remove('on');const pill=document.getElementById('cam-pill');if(pill)pill.style.display='none';}
+// renderDiet override adds the camera layer
+function renderDiet(){
+  const L=dietL[curLang];
+  const camNote={it:'Apri da un indirizzo https (es. GitHub Pages) per usare la fotocamera dal vivo',en:'Open from an https URL (e.g. GitHub Pages) to use the live camera',zh:'通过 https 网址打开即可使用实时摄像头'}[curLang];
+  const camPill={it:'Fotocamera dal vivo',en:'Live camera',zh:'实时摄像头'}[curLang];
+  document.getElementById('diet-content').innerHTML=`
+  <div style="padding:12px 12px 0">
+    <div class="scan-frame" id="scan-frame">
+      <video id="scan-cam" class="scan-cam" autoplay playsinline muted></video>
+      <div class="cam-pill" id="cam-pill" style="display:none"><span class="rec"></span>${camPill}</div>
+      <div class="corner scan-c1"></div><div class="corner scan-c2"></div><div class="corner scan-c3"></div><div class="corner scan-c4"></div>
+      <div class="scan-food" id="scan-food"><i class="ti ti-camera" style="font-size:54px;color:#888"></i></div>
+      <div class="scan-note" id="scan-note" style="display:none">${camNote}</div>
+      <div class="scan-line" id="scan-line" style="display:none"></div>
+    </div>
+  </div>
+  <div class="sec"><div class="sec-h"><span class="sec-bar"></span>${L.pick}</div>
+    ${foodDB[curLang].map(f=>`<div class="food-opt" onclick="doScan('${f.key}')"><div class="food-emoji" style="background:${f.ok?'var(--teal-l)':'var(--coral-l)'}">${svg(f.img)}</div><div class="tx"><div class="tm">${f.name}</div><div class="ts">${f.tag}</div></div><i class="ti ti-scan" style="color:var(--ink2);font-size:20px"></i></div>`).join('')}
+  </div>
+  <div id="diet-result"></div>`;
+  paintTI(document.getElementById('diet-content'));
+  startCam();
+}
+// real geolocation on the map
+function locateMe(){
+  const host=document.getElementById('map-geo');if(!host||!navigator.geolocation)return;
+  const lbl={it:'La tua posizione reale',en:'Your real location',zh:'你的真实位置'}[curLang];
+  navigator.geolocation.getCurrentPosition(p=>{
+    host.style.display='flex';
+    host.innerHTML='<i class="ti ti-current-location"></i>'+lbl+': '+p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4);
+    paintTI(host);
+  },()=>{},{timeout:7000,maximumAge:60000});
+}
+// wrap goTo: stop camera when leaving the scanner, locate when opening the map
+const _goTo=goTo;
+window.goTo=function(id,isBack){ if(id!=='s-diet')stopCam(); const r=_goTo(id,isBack); if(id==='s-map')setTimeout(locateMe,200); return r; };
+
 // init
 switchTrainingTab('session');
 setLang('zh');
@@ -1765,6 +1889,8 @@ syncPts();
 document.getElementById('tb-social').classList.add('badge');
 paintTI(document);
 buildTourUI();
+(function(){var mp=document.querySelector('#s-map .scroll > div');if(mp){var g=document.createElement('div');g.className='geo-note';g.id='map-geo';g.style.display='none';mp.insertBefore(g,mp.firstChild);}})();
+PH_load();
 </script>
 </body>
 </html>
