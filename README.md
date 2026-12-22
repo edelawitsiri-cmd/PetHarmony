@@ -26,3 +26,7 @@ device **camera** in the food scanner and real **geolocation** on the map.
 - **Community** — following/trending/suggested feeds, posting, likes, chat & notifications
 - **Nearby map** — category-filtered pins and place cards
 - **Multilingual** — one-tap switching between 中文 / English / Italiano via a draggable floating button
+
+Illustrations for pets, products, food, courses and promo banners are now
+real photographs (royalty-free, embedded as data URIs so the file stays
+self-contained and works offline). A few small icon-style graphics remain inline SVG.
